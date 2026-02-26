@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Heart Clinical Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+/* ===== BACKGROUND ===== */
+
+body{
+    min-height:100vh;
+    background:
+    radial-gradient(circle at 20% 20%, #0ea5e9 0%, transparent 25%),
+    radial-gradient(circle at 80% 80%, #1e3a8a 0%, transparent 25%),
+    linear-gradient(135deg,#020617,#020617,#020617,#020617);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+}
+
+/* ===== FLOATING DEPTH LAYERS ===== */
+
+body::before,
+body::after{
+    content:"";
+    position:absolute;
+    width:600px;
+    height:600px;
+    border-radius:50%;
+    filter:blur(120px);
+    opacity:.25;
+    z-index:-1;
+}
+
+body::before{
+    background:#0ea5e9;
+    top:-200px;
+    left:-200px;
+}
+
+body::after{
+    background:#1d4ed8;
+    bottom:-200px;
+    right:-200px;
+}
+
+/* ===== MAIN DASHBOARD ===== */
+
+.dashboard{
+    width:1200px;
+    max-width:100%;
+    display:flex;
+    border-radius:28px;
+    background:rgba(2,6,23,0.9);
+    backdrop-filter:blur(25px);
+    box-shadow:
+        0 40px 100px rgba(0,0,0,0.7),
+        inset 0 0 0 1px rgba(255,255,255,0.04);
+    overflow:hidden;
+    transform-style:preserve-3d;
+}
+
+/* ===== LEFT PANEL ===== */
+
+.left{
+    width:40%;
+    padding:50px;
+    background:linear-gradient(180deg,#020617,#020617,#020617);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.left h1{
+    font-size:30px;
+    color:#e2e8f0;
+    margin-bottom:12px;
+}
+
+.left p{
+    color:#94a3b8;
+    margin-bottom:35px;
+}
+
+/* ===== ECG ===== */
+
+.ecg{
+    height:120px;
+    overflow:hidden;
+}
+
+.ecg svg{
+    width:200%;
+    animation:ecgMove 3s linear infinite;
+}
+
+@keyframes ecgMove{
+    0%{transform:translateX(0)}
+    100%{transform:translateX(-50%)}
+}
+
+/* ===== RIGHT PANEL ===== */
+
+.right{
+    width:60%;
+    padding:50px;
+}
+
+form{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+
+input,select{
+    padding:14px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,0.06);
+    background:#020617;
+    color:#e2e8f0;
+    transition:.3s;
+}
+
+input:focus,select:focus{
+    border:1px solid #0ea5e9;
+    box-shadow:0 0 18px rgba(14,165,233,0.4);
+}
+
+/* ===== BUTTON ===== */
+
+button{
+    grid-column:span 2;
+    padding:16px;
+    border-radius:16px;
+    border:none;
+    font-weight:600;
+    font-size:15px;
+    cursor:pointer;
+    background:linear-gradient(135deg,#0ea5e9,#2563eb);
+    color:white;
+    box-shadow:0 20px 35px rgba(14,165,233,0.4);
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-4px) scale(1.02);
+}
+
+/* ===== RESULT 3D CARD ===== */
+
+#result{
+    margin-top:30px;
+    padding:28px;
+    border-radius:20px;
+    text-align:center;
+    color:#e2e8f0;
+    background:rgba(2,6,23,0.9);
+    box-shadow:
+        0 20px 50px rgba(0,0,0,0.8),
+        inset 0 0 0 1px rgba(255,255,255,0.05);
+    transform:perspective(900px) rotateX(12deg) scale(.95);
+    opacity:0;
+    transition:.5s;
+}
+
+#result.show{
+    opacity:1;
+    transform:perspective(900px) rotateX(0deg) scale(1);
+}
+
+/* ===== PULSE GLOW WHEN HIGH RISK ===== */
+
+.high-risk{
+    animation:pulseGlow 1.2s infinite;
+}
+
+@keyframes pulseGlow{
+    0%{box-shadow:0 0 0 rgba(239,68,68,0)}
+    50%{box-shadow:0 0 40px rgba(239,68,68,0.8)}
+    100%{box-shadow:0 0 0 rgba(239,68,68,0)}
+}
+
+/* ===== CONFIDENCE BAR ===== */
+
+.progress{
+    height:10px;
+    background:#020617;
+    border-radius:20px;
+    margin-top:14px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#22c55e,#4ade80);
+    transition:1s;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media(max-width:900px){
+    .dashboard{flex-direction:column}
+    .left,.right{width:100%}
+    form{grid-template-columns:1fr}
+    button{grid-column:span 1}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<div class="left">
+<h1>Clinical AI Heart Engine</h1>
+<p>Machine learning system designed for modern hospitals and cardiac labs.</p>
+
+<div class="ecg">
+<svg viewBox="0 0 600 120">
+<polyline fill="none" stroke="#0ea5e9" stroke-width="3"
+points="0,60 50,60 70,20 90,100 110,60 160,60 180,30 200,90 220,60 600,60"/>
+</svg>
+</div>
+</div>
+
+<div class="right">
+
+<form id="heartForm">
+
+<input type="number" id="Age" placeholder="Age" required>
+<select id="Sex"><option value="M">Male</option><option value="F">Female</option></select>
+
+<select id="ChestPainType">
+<option value="ATA">ATA</option>
+<option value="NAP">NAP</option>
+<option value="ASY">ASY</option>
+<option value="TA">TA</option>
+</select>
+
+<input type="number" id="RestingBP" placeholder="Resting BP" required>
+<input type="number" id="Cholesterol" placeholder="Cholesterol" required>
+
+<select id="FastingBS"><option value="0">Fasting BS: No</option><option value="1">Yes</option></select>
+
+<select id="RestingECG"><option value="Normal">Normal ECG</option><option value="ST">ST</option><option value="LVH">LVH</option></select>
+
+<input type="number" id="MaxHR" placeholder="Max Heart Rate" required>
+
+<select id="ExerciseAngina"><option value="N">No</option><option value="Y">Yes</option></select>
+
+<input type="number" step="0.1" id="Oldpeak" placeholder="Oldpeak" required>
+
+<select id="ST_Slope"><option value="Up">Up</option><option value="Flat">Flat</option><option value="Down">Down</option></select>
+
+<button type="submit">Run AI Diagnosis</button>
+
+</form>
+
+<div id="result"></div>
+
+</div>
+
+</div>
+
+<script>
+
+document.getElementById("heartForm").addEventListener("submit", async function(e){
+e.preventDefault();
+
+const resultDiv=document.getElementById("result");
+resultDiv.classList.add("show");
+resultDiv.innerHTML="Analyzing with AI...";
+
+const data={
+Age:parseInt(Age.value),
+Sex:Sex.value,
+ChestPainType:ChestPainType.value,
+RestingBP:parseInt(RestingBP.value),
+Cholesterol:parseInt(Cholesterol.value),
+FastingBS:parseInt(FastingBS.value),
+RestingECG:RestingECG.value,
+MaxHR:parseInt(MaxHR.value),
+ExerciseAngina:ExerciseAngina.value,
+Oldpeak:parseFloat(Oldpeak.value),
+ST_Slope:ST_Slope.value
+};
+
+try{
+const res=await fetch("https://heart-fail-f40o.onrender.com/predict",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(data)
+});
+const result=await res.json();
+let confidence=(result.confidence*100).toFixed(1);
+
+if(result.prediction===1){
+resultDiv.classList.add("high-risk");
+resultDiv.innerHTML=`⚠️ HIGH CARDIAC RISK<br>${confidence}% Confidence
+<div class="progress"><div class="progress-bar" style="width:${confidence}%"></div></div>`;
+}else{
+resultDiv.classList.remove("high-risk");
+resultDiv.innerHTML=`✅ NORMAL RANGE<br>${confidence}% Confidence
+<div class="progress"><div class="progress-bar" style="width:${confidence}%"></div></div>`;
+}
+
+}catch{
+resultDiv.innerHTML="API Error";
+}
+
+});
+
+</script>
+
+</body>
+</html>
